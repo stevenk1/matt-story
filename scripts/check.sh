@@ -25,7 +25,7 @@ while IFS= read -r email; do
   esac
 done < <(git log --format='%ae' | sort -u)
 
-node --test scripts/ >/dev/null 2>&1 || { echo "scripts tests fail: run node --test scripts/"; fail=1; }
+node --test scripts/*.test.mjs >/dev/null 2>&1 || { echo "scripts tests fail: run node --test scripts/*.test.mjs"; fail=1; }
 node scripts/sync-plugin-version.mjs --check >/dev/null || fail=1
 
 exit "$fail"

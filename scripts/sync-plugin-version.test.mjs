@@ -1,4 +1,4 @@
-// Tests for sync-plugin-version.mjs, run with `node --test scripts/`.
+// Tests for sync-plugin-version.mjs, run with `npm test`.
 // Each test builds a throwaway repo root and runs the script against it with --root.
 
 import { test } from "node:test";

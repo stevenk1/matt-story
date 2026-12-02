@@ -119,7 +119,7 @@ Do this in the same turn a step finishes, and whenever a message arrives while `
    - Keep grill → spec → tickets in one unbroken context.
    - Give each `implement` ticket a fresh context by running it in a subagent (section 6, "Tickets run in subagents"). The story stays in this session, so the loop keeps going without `/clear`.
    - Parallel is the default whenever it's possible. When two or more tickets are ready (no blocking edge between them, and their tickets change different files), the `implement` option is the whole ready set, run together, and the card names its tickets. Don't offer one ticket at a time as an alternative: run a ready ticket on its own only when it's the only one ready, or when it shares files with every other ready ticket (say which files on the card). Offer "here, in this context" only for a single ready ticket that is the first or a small one.
-   - Building here edits the main checkout, where other sessions' stories merge. When another active story's `## Next` says `in-step:implement`, a worktree is needed: the build runs in subagents' worktrees, with no "here" option, and the card says which story is building.
+   - Building here edits the main checkout, where other sessions' stories merge. When another active story's `## Next` says `in-step:implement`, a worktree is needed: the build runs in subagents' worktrees, with no "here" option, and the card says which story is building. Sessions without a story commit here too: a commit since this story's last Log line that isn't this story's makes the checkout shared in the same way.
    - **A merged build is verified next.** Once a build has merged (a ready set of `implement` tickets, `implement-spec`, a `diagnosing-bugs` fix, or a build done here) and nothing from it has been verified yet, the recommended step is `verify` (section 6, "Verify"), ahead of what ask-matt would pick. Nothing else of the route (more tickets, `pr`, `retro`) is recommended while a merged build is unverified. When the user wants to skip it, the card says what stays unproven.
 4. Rewrite `## Next` to `Waiting: next-step` (section 7), then put up the card:
    - **First option:** the recommended step, labelled `<skill> (Recommended)`, with a one-line reason tied to this story.
@@ -167,6 +167,10 @@ A step's own questions go on the same card: grilling rounds, seam checks, the ti
 
 When the step's own completion criterion is met, record (section 7), then ask what to do next (section 5) before the reply ends.
 
+### Building here
+
+A build in this session shares the checkout with every other session in the repo. When it starts, note `HEAD` in Artifacts. Before it commits, compare: when `HEAD` has moved, or `git status` shows changes in files the build didn't touch, another session is working here. Leave the commit for the card: say what moved, and offer moving the rest of the build to a subagent worktree.
+
 ### Tickets run in subagents
 
 Harness terms below: "spawn a subagent" is the `Agent` tool in Claude Code and `spawn_subagent` in Grok Build (agent `general-purpose`, `isolation: worktree`). "SendMessage to the same subagent" is `SendMessage` in Claude Code; in Grok Build, send a message to that subagent's id while it runs, or spawn with `resume_from: <its id>` once it has completed.
@@ -200,7 +204,7 @@ Run it from the story branch tip in the main checkout, after the merge, so it ch
      playwright-cli -s=verify screenshot --filename=<check-n>-<what>.png
      playwright-cli -s=verify close
      ```
-     When `playwright-cli` isn't there, fall back to `npx playwright screenshot <url> <file>`. When no browser is available at all, ask on the card before installing one; then install it with `playwright-cli install-browser chromium` (with `PLAYWRIGHT_MCP_EXECUTABLE_PATH` unset) and open with `--browser=chromium`.
+     When `playwright-cli` isn't there, fall back to `npx playwright screenshot <url> <file>`. When no system browser is found, open with `--browser=chromium` (and `PLAYWRIGHT_MCP_EXECUTABLE_PATH` unset): Playwright's own Chromium may already be installed. When that fails too, ask on the card before installing one; then install it with `playwright-cli install-browser chromium` and open with `--browser=chromium`.
      `playwright-cli` refuses `file:` URLs. To check a local page (a static report, a built HTML file), serve its folder with `python3 -m http.server <port> --bind 127.0.0.1 --directory <dir>` in the background, open `http://127.0.0.1:<port>/<file>`, and stop the server in step 6.
    - **API**: call it with `curl -i` and save the request and response.
    - **CLI / TUI**: run the command and save its output. Screenshot a TUI when the host can (for example with `tmux capture-pane -p`).

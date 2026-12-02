@@ -10,7 +10,7 @@ Every change that users will notice comes with a **changeset**: run `npx changes
 
 Pick the bump by what a user of `/story` relies on:
 
-- **major**: something users rely on breaks. The story file format or its `Waiting:` values change, the install or invocation path changes, or `/story` now needs a new major of mattpocock-skills.
+- **major**: something users rely on breaks. The story file format or its `Waiting:` values change, an existing install or invocation stops working (a new default install that leaves the old ones working is minor), or `/story` now needs a new major of mattpocock-skills.
 - **minor**: a new step, option or behaviour.
 - **patch**: wording, fixes, docs.
 

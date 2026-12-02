@@ -4,6 +4,8 @@
 
 Link your clone as a personal skill (see [Developing matt-story](README.md#developing-matt-story)) and run `scripts/check.sh` before you push. It checks Markdown links and commit authors, runs the script tests, and checks that the plugin version is in sync.
 
+Turn on **Keep my email addresses private** in GitHub → Settings → Emails (and **Block command line pushes that expose my email**). A PR merged in the web UI is authored with your default commit email, and the check fails on any commit author that isn't a `users.noreply.github.com` address. That failure lands on `main`, after the merge, where only a history rewrite clears it.
+
 ## Changesets
 
 Every change that users will notice comes with a **changeset**: run `npx changeset`, pick the bump, and write one or two sentences about what changed for users. Commit the file it writes under `.changeset/` along with the change. Internal changes (CI, tests, this file) need none.

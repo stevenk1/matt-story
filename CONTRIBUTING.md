@@ -29,6 +29,17 @@ git worktree add --detach ../matt-story-version-pr FETCH_HEAD
 git worktree remove ../matt-story-version-pr
 ```
 
-Merging it cuts the release: the workflow tags `vX.Y.Z`, creates the GitHub release from the changelog entry, and fast-forwards the `latest` branch to the release, which every following install tracks ([ADR 0003](docs/adr/0003-following-install-tracks-a-latest-branch.md)). Never move or force-push `latest` by hand: a ruleset blocks deleting or force-pushing it, and when it can't fast-forward, the workflow fails rather than overwrite it.
+Merging it cuts the release: the workflow tags `vX.Y.Z`, creates the GitHub release from the changelog entry, and fast-forwards the `latest` branch to the release, which every following install tracks ([ADR 0003](docs/adr/0003-following-install-tracks-a-latest-branch.md)). Never move or force-push `latest` by hand. When it can't fast-forward, the workflow fails rather than overwrite it. A ruleset that blocks deleting or force-pushing `latest` only takes effect once the repo is public (GitHub enforces rulesets on private repos only on paid plans). Until then nothing but this rule stops a force-push, so when the repo goes public, check that Settings → Rules → Rulesets has that rule active.
 
 Don't edit the version in `package.json`, `plugin.json`, `package-lock.json` or the README by hand. `scripts/check.sh` fails when they disagree.
+
+## A commit author that isn't noreply
+
+`scripts/check.sh` prints the first such commit per email address. When it's already pushed, rewrite it, so the address leaves the history before the repo is public:
+
+1. Rebuild that commit and every one after it with `git commit-tree <old>^{tree} -p <new parent>`, keeping each message and date and setting only `GIT_AUTHOR_EMAIL`. The trees stay identical, so `git diff <old> <new>` is empty.
+2. Re-point every ref that reaches the old commit: `main`, the release tag (`git tag -f -a vX.Y.Z -m vX.Y.Z <new>`), and `latest`. Moving `latest` breaks its fast-forward rule, so record the exception in [ADR 0003](docs/adr/0003-following-install-tracks-a-latest-branch.md).
+3. Delete `changeset-release/main` when it's stale; the Release workflow recreates it.
+4. Push all of them in one `git push --atomic` with a `--force-with-lease=<ref>:<old sha>` per ref, then watch both workflows go green.
+
+GitHub's own `refs/pull/<n>/head` still reaches the old commit afterwards. Only GitHub Support can purge it.

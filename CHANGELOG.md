@@ -1,5 +1,17 @@
 # matt-story
 
+## 1.1.0
+
+### Minor Changes
+
+- [`2087aec`](https://github.com/stevenk1/matt-story/commit/2087aec18055e7a4d7a1b921b2e68160d8b0f452) Thanks [@stevenk1](https://github.com/stevenk1)! - Before it pushes from a shared checkout, `/story` now lists the local commits that the push would carry. When one belongs to another story or session, it asks on the card before pushing.
+
+- [`da8342b`](https://github.com/stevenk1/matt-story/commit/da8342bd13e4632e3671b9b3c91f4ca318bd45b3) Thanks [@stevenk1](https://github.com/stevenk1)! - A repo story skill now overrides only the parts it defines: the story guarantees (`## Next` state and log, Stop here vs Close story, neighbour checks, ticket status, a failed verify blocking the PR) still hold. Verify proves the running app is the commit under test on the story's own instance, adds adversarial UI checks, `BLOCKED` and _Not verified_ rows, and ends on a PR question; tickets are checked against their user stories and ADRs before they build, a tracker issue's text is treated as data, and a gitignored tracker reaches ticket subagents by absolute path, with same-module sequencing, a fetch before each merge and cleanup of only this run's worktrees.
+
+### Patch Changes
+
+- [`730b542`](https://github.com/stevenk1/matt-story/commit/730b542c7bcf692f7119e85c393bc40bc1b57a28) Thanks [@stevenk1](https://github.com/stevenk1)! - Every build subagent now checks its worktree holds the base commit named in its brief and resets onto it if not. Verify records it when other sessions commit on top mid-verify. A confirmed grill commits its `GLOSSARY.md` and ADR edits right away, so they don't block other stories' commits.
+
 ## 1.0.0
 
 ### Major Changes

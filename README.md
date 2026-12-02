@@ -33,7 +33,7 @@ matt-story installs as a plugin, pinned to a [release](https://github.com/steven
 ```bash
 claude plugin marketplace add 'mattpocock/skills#v1.3.2'
 claude plugin install mattpocock-skills@mattpocock
-claude plugin marketplace add 'stevenk1/matt-story#v1.0.0'
+claude plugin marketplace add 'stevenk1/matt-story#v1.1.0'
 claude plugin install matt-story@matt-story
 ```
 
@@ -41,7 +41,7 @@ claude plugin install matt-story@matt-story
 
 ```bash
 grok plugin install mattpocock/skills@v1.3.2 --trust
-grok plugin install stevenk1/matt-story@v1.0.0 --trust
+grok plugin install stevenk1/matt-story@v1.1.0 --trust
 ```
 
 Then add to `~/.grok/config.toml`:

@@ -1,6 +1,6 @@
 {
   "name": "matt-story",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "The /story skill: runs Matt Pocock's skills (mattpocock-skills) as a loop. It picks the next step, asks on a card, runs it, keeps a story file, builds tickets in subagents and verifies merged builds in the running app.",
   "author": {
     "name": "Steven Kennis",

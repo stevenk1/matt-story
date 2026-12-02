@@ -5,7 +5,7 @@ Agent skills that drive Matt Pocock's skills as a loop. This glossary covers how
 ## Releasing
 
 **Release**:
-A numbered version of matt-story (`vX.Y.Z`), with a git tag, a GitHub release and a `CHANGELOG.md` entry. Users install a release, not a branch.
+A numbered version of matt-story (`vX.Y.Z`), with a git tag, a GitHub release and a `CHANGELOG.md` entry. Users always get a release, never unreleased work on main.
 _Avoid_: Build, drop, version (when you mean the shipped thing)
 
 **Changeset**:
@@ -19,6 +19,14 @@ _Avoid_: Release PR, bump PR
 **Plugin**:
 matt-story packaged so a harness installs it by name and version, instead of from a cloned folder.
 _Avoid_: Package, extension
+
+**Following install**:
+An install of matt-story that moves to each new release, majors included, by itself or with one update command. The default install.
+_Avoid_: Latest install, release channel, auto-update install
+
+**Pinned install**:
+An install of matt-story held at one release tag, until the user re-adds it at another.
+_Avoid_: Fixed install, locked install
 
 ## Stories
 

@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history: a shallow clone can't fast-forward `latest` (see the last step).
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

@@ -21,7 +21,7 @@ matt-story packaged so a harness installs it by name and version, instead of fro
 _Avoid_: Package, extension
 
 **Following install**:
-An install of matt-story that moves to each new release, majors included, by itself or with one update command. The default install.
+An install of matt-story that tracks the latest release, majors included. The default install.
 _Avoid_: Latest install, release channel, auto-update install
 
 **Pinned install**:

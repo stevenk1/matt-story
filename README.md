@@ -129,11 +129,11 @@ A following install (`#latest`, `@latest`) updates as described under [Install](
 To stay on one release instead, add the marketplace at its tag, for example the current one:
 
 ```bash
-claude plugin marketplace add 'stevenk1/matt-story#v1.1.0'
+claude plugin marketplace add 'stevenk1/matt-story#v1.2.0'
 claude plugin install matt-story@matt-story
 ```
 
-In Grok Build: `grok plugin install stevenk1/matt-story@v1.1.0 --trust`.
+In Grok Build: `grok plugin install stevenk1/matt-story@v1.2.0 --trust`.
 
 A pinned install stays on that release. To move it to another tag, re-add the marketplace at that tag:
 

@@ -1,5 +1,11 @@
 # matt-story
 
+## 1.2.0
+
+### Minor Changes
+
+- [#4](https://github.com/stevenk1/matt-story/pull/4) [`3f3e4dd`](https://github.com/stevenk1/matt-story/commit/3f3e4ddf0cf7ead7b818371bf7dc71082661c2bb) Thanks [@stevenk1](https://github.com/stevenk1)! - The default install now follows the releases: add the marketplace at `stevenk1/matt-story#latest` (Grok Build: `@latest`), a branch that only ever points at a release, and each new release reaches you through auto-update or one update command. Pinned installs at a `#vX.Y.Z` tag keep working as before.
+
 ## 1.1.0
 
 ### Minor Changes

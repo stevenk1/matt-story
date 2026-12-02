@@ -87,7 +87,30 @@ On first use in a repo, `/story` suggests running Matt's `setup-matt-pocock-skil
 
 ### Repo overrides
 
-If a repo has its own `.agents/skills/story/SKILL.md`, `/story` reads it first and lets it own the parts it defines, for example: arguments it claims (such as an issue id), its own start-of-run checks, how steps run, the question format, branches and worktrees, verify, and PRs.
+If a repo has its own `.agents/skills/story/SKILL.md`, `/story` reads it first and lets it own the parts it defines, for example: arguments it claims (such as an issue id), its own start-of-run checks, how steps run, the question format, branches and worktrees, verify, and PRs. Everything else, including the [story guarantees](docs/adr/0002-repo-story-skill-overrides-only-what-it-defines.md), still runs the `/story` way. `/story` reads that file inline, so its frontmatter isn't applied: put the permissions it needs in your harness settings.
+
+### Tips
+
+- **Point your agent back to `/story`.** Add a line like this to the repo's `AGENTS.md` (or `CLAUDE.md`), so a session that drifts mid-step picks the loop up again:
+
+  ```markdown
+  Stories run through `/story`. When a step finishes, and before a step's first question, re-read the story skill (<path>): it asks what's next and says when a `/clear` or `/compact` is due.
+  ```
+
+  The agent can't invoke `/story` itself (it is user-invoked), so `<path>` is the skill's `SKILL.md`: `~/.claude/plugins/cache/matt-story/matt-story/<version>/skills/story/SKILL.md` for the Claude Code plugin, `~/.grok/installed-plugins/matt-story-<hash>/skills/story/SKILL.md` for Grok Build, or `~/.claude/skills/story/SKILL.md` for a linked clone.
+
+- **Add git guardrails.** `/story` commits, merges and offers to push. To have Claude Code ask before every push, and refuse `git push --force` and a bare `git stash` (worktrees share one stash stack), add to `.claude/settings.json`:
+
+  ```json
+  {
+    "permissions": {
+      "ask": ["Bash(git push:*)"],
+      "deny": ["Bash(git stash)", "Bash(git stash pop:*)", "Bash(git push --force:*)"]
+    }
+  }
+  ```
+
+  Matt's `git-guardrails-claude-code` skill blocks more with a hook, but it also blocks `git branch -D`, which `/story` needs to delete its merged ticket branches. With that hook, allow `git branch -D` or delete those branches yourself.
 
 ## Updating
 

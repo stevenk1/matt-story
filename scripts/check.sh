@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Repo checks, run by CI and the pre-commit hook:
-# every relative Markdown link resolves, and every commit author uses a noreply address.
+# every relative Markdown link resolves, every commit author uses a noreply address,
+# the scripts' tests pass, and every copy of the version matches package.json.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 fail=0
@@ -23,5 +24,8 @@ while IFS= read -r email; do
     fail=1 ;;
   esac
 done < <(git log --format='%ae' | sort -u)
+
+node --test scripts/ >/dev/null 2>&1 || { echo "scripts tests fail: run node --test scripts/"; fail=1; }
+node scripts/sync-plugin-version.mjs --check >/dev/null || fail=1
 
 exit "$fail"

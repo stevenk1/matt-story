@@ -49,13 +49,19 @@ Parts it may define, for example:
 
 ## 1. Locate the skills
 
-Run:
+In Claude Code, take the plugin root from the install record first. It names the version that is installed now:
+
+```bash
+jq -r '.plugins | to_entries[] | select(.key | startswith("mattpocock-skills@")) | .value[] | [.scope, (.projectPath // "-"), .installPath] | @tsv' ~/.claude/plugins/installed_plugins.json 2>/dev/null
+```
+
+Each line is one install: scope, project path, plugin root. When there are several, take the `project` or `local` install whose project path is this repo, otherwise the `user` install. When that prints nothing (no record, Grok Build, or an install without one), search the caches:
 
 ```bash
 find ~/.claude/plugins/cache ~/.grok/installed-plugins -path '*/skills/engineering/ask-matt/SKILL.md' 2>/dev/null | sort -V
 ```
 
-Each hit is `<plugin root>/skills/engineering/ask-matt/SKILL.md`. Claude Code installs under `~/.claude/plugins/cache/mattpocock/mattpocock-skills/<version>/`, Grok Build under `~/.grok/installed-plugins/<name>-<hash>/`. Prefer the root of the harness you run in, and the highest version when several are cached. Then list `<plugin root>/skills/{engineering,productivity}/*/SKILL.md` and build a name→path map from the folder names (`.../engineering/to-spec/SKILL.md` → `to-spec`). Ignore `in-progress/` and `misc/`.
+Each hit is `<plugin root>/skills/engineering/ask-matt/SKILL.md`. Claude Code caches under `~/.claude/plugins/cache/<marketplace>/mattpocock-skills/<version>/` (`mattpocock` or `claude-plugins-official`), Grok Build under `~/.grok/installed-plugins/<name>-<hash>/`. Prefer the root of the harness you run in, and the highest version when several are cached. A replaced version can stay cached for a while, so the search can find one that isn't installed any more; the install record can't. Then list `<plugin root>/skills/{engineering,productivity}/*/SKILL.md` and build a name→path map from the folder names (`.../engineering/to-spec/SKILL.md` → `to-spec`). Ignore `in-progress/` and `misc/`.
 
 If nothing is found, tell the user how to install the plugin, then stop:
 

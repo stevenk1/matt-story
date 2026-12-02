@@ -26,36 +26,32 @@ A single command that runs [Matt Pocock's skills](https://github.com/mattpocock/
 
 ## Install
 
-Clone the repo somewhere stable. Updating is then a `git pull`:
-
-```bash
-git clone https://github.com/stevenk1/matt-story.git ~/matt-story
-```
+matt-story installs as a plugin, pinned to a [release](https://github.com/stevenk1/matt-story/releases). Install Matt's plugin first: `/story` drives it.
 
 ### Claude Code
 
 ```bash
-mkdir -p ~/.claude/skills
-ln -s ~/matt-story/skills/story ~/.claude/skills/story
 claude plugin marketplace add 'mattpocock/skills#v1.3.2'
 claude plugin install mattpocock-skills@mattpocock
+claude plugin marketplace add 'stevenk1/matt-story#v0.0.0'
+claude plugin install matt-story@matt-story
 ```
 
 ### Grok Build
 
 ```bash
 grok plugin install mattpocock/skills@v1.3.2 --trust
+grok plugin install stevenk1/matt-story@v0.0.0 --trust
 ```
 
 Then add to `~/.grok/config.toml`:
 
 ```toml
-[skills]
-paths = ["~/matt-story/skills"]
-
 [toolset.ask_user_question]
 timeout_enabled = false   # story cards can wait longer than the 30-minute default
 ```
+
+Type `/story` to start. If another skill already uses that name, type `/matt-story:story`.
 
 ### Browser for the verify step
 
@@ -95,11 +91,29 @@ If a repo has its own `.agents/skills/story/SKILL.md`, `/story` reads it first a
 
 ## Updating
 
+Each release is listed on the [releases page](https://github.com/stevenk1/matt-story/releases), with its changes in [CHANGELOG.md](CHANGELOG.md). To move to a newer release, re-add the marketplace at its tag:
+
 ```bash
-git -C ~/matt-story pull
+claude plugin marketplace remove matt-story
+claude plugin marketplace add 'stevenk1/matt-story#vX.Y.Z'
+claude plugin install matt-story@matt-story
 ```
 
+In Grok Build, run `grok plugin install stevenk1/matt-story@vX.Y.Z --trust` with the new tag.
+
 New sessions pick up the change.
+
+## Developing matt-story
+
+To work on the skill itself, link a clone instead of installing the plugin. Don't keep both: with a linked copy and the plugin installed, a bare `/story` runs the linked copy.
+
+```bash
+git clone https://github.com/stevenk1/matt-story.git ~/matt-story
+mkdir -p ~/.claude/skills
+ln -s ~/matt-story/skills/story ~/.claude/skills/story
+```
+
+In Grok Build, add `paths = ["~/matt-story/skills"]` under `[skills]` in `~/.grok/config.toml` instead. How changes get released is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

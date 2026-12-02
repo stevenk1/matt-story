@@ -1,0 +1,8 @@
+# Ship matt-story as its own plugin, with no plugin dependency on mattpocock-skills
+
+matt-story ships as a Claude Code plugin with its own marketplace in this repo (`.claude-plugin/`, source `./`), so users install a pinned release (`#vX.Y.Z`) instead of symlinking a clone of main. Grok Build installs the same repo by tag. The manifest declares no `dependencies` entry on `mattpocock-skills`: a cross-marketplace dependency would tie users to the `mattpocock` marketplace, so anyone who installed Matt's plugin from `claude-plugins-official` would end up with a second copy, and Grok Build ignores plugin dependencies anyway. Users install mattpocock-skills themselves, as the README says, and `/story` tells them how when it can't find it.
+
+## Considered Options
+
+- **Declare the dependency** (`dependencies` plus `allowCrossMarketplaceDependenciesOn: ["mattpocock"]`): a one-command install on Claude Code, rejected for the duplicate-install risk above.
+- **Keep clone + symlink as the user install**: no version to pin, so a release would mean nothing to users. It stays only as the setup for developing matt-story.

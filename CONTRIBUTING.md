@@ -18,12 +18,13 @@ Pick the bump by what a user of `/story` relies on:
 
 A push to `main` with pending changesets makes the Release workflow open (or update) the **Version PR**, `chore: version matt-story`. It bumps `package.json`, writes `CHANGELOG.md`, and runs `scripts/sync-plugin-version.mjs`, which copies the version into `.claude-plugin/plugin.json`, `package-lock.json` and the README's pinned install tags.
 
-The workflow opens the Version PR with `GITHUB_TOKEN`, and GitHub starts no workflows for that, so CI never checks it. Before you merge it, check it out and run both checks yourself:
+The workflow opens the Version PR with `GITHUB_TOKEN`, so its CI run doesn't start on its own. Before you merge it, run both checks yourself, in a worktree of its own so the main checkout stays on `main` for any other session working there:
 
 ```bash
-gh pr checkout <number>
-scripts/check.sh
-claude plugin validate .
+git fetch origin changeset-release/main
+git worktree add --detach ../matt-story-version-pr FETCH_HEAD
+(cd ../matt-story-version-pr && scripts/check.sh && claude plugin validate .)
+git worktree remove ../matt-story-version-pr
 ```
 
 Merging it cuts the release: the workflow tags `vX.Y.Z` and creates the GitHub release from the changelog entry.

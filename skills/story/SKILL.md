@@ -190,6 +190,8 @@ When the step's own completion criterion is met, record (section 7), then ask wh
 
 A build in this session shares the checkout with every other session in the repo. When it starts, note `HEAD` in Artifacts. Before it commits, compare: when `HEAD` has moved, or `git status` shows changes in files the build didn't touch, another session is working here. Leave the commit for the card: say what moved, and offer moving the rest of the build to a subagent worktree.
 
+A push carries every local commit ahead of the remote, other sessions' commits included. Before any push, list `git log --oneline origin/<branch>..HEAD`. When a commit there isn't this story's (it isn't in this story's Log or Artifacts), leave the push for the card: name each such commit and the story it belongs to, and offer pushing everything, or holding the push until that story pushes its own.
+
 ### Tickets run in subagents
 
 Harness terms below: "spawn a subagent" is the `Agent` tool in Claude Code and `spawn_subagent` in Grok Build (agent `general-purpose`, `isolation: worktree`). "SendMessage to the same subagent" is `SendMessage` in Claude Code; in Grok Build, send a message to that subagent's id while it runs, or spawn with `resume_from: <its id>` once it has completed.

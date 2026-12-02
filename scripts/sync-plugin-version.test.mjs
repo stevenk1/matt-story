@@ -117,3 +117,19 @@ test("updates package-lock.json's root version, and --check catches it drifting"
   assert.equal(lock.version, "1.0.0");
   assert.equal(lock.packages[""].version, "1.0.0");
 });
+
+test("leaves the following install's #latest and @latest alone", () => {
+  const root = fixture({ pkg: "1.0.0", plugin: "0.0.0", readme: "0.0.0" });
+  const path = join(root, "README.md");
+  writeFileSync(
+    path,
+    readFileSync(path, "utf8") +
+      "claude plugin marketplace add 'stevenk1/matt-story#latest'\ngrok plugin install stevenk1/matt-story@latest --trust\n",
+  );
+  const r = run(root);
+  assert.equal(r.status, 0, r.stderr);
+  const readme = readFileSync(path, "utf8");
+  assert.match(readme, /stevenk1\/matt-story#latest'/);
+  assert.match(readme, /stevenk1\/matt-story@latest /);
+  assert.match(readme, /stevenk1\/matt-story#v1\.0\.0'/);
+});

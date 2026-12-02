@@ -27,6 +27,7 @@ jobs:
         run: npm ci
 
       - name: Create Version PR or release
+        id: changesets
         uses: changesets/action@v1
         with:
           version: npm run version
@@ -35,3 +36,11 @@ jobs:
           title: "chore: version matt-story"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Following installs track `latest` (docs/adr/0003). Fast-forward only:
+      # without a `+`, the push fails when `latest` isn't an ancestor of the release.
+      - name: Move latest to the release
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          VERSION: ${{ fromJSON(steps.changesets.outputs.publishedPackages)[0].version }}
+        run: git push origin "refs/tags/v${VERSION}^{commit}:refs/heads/latest"

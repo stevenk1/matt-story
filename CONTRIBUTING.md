@@ -27,6 +27,6 @@ git worktree add --detach ../matt-story-version-pr FETCH_HEAD
 git worktree remove ../matt-story-version-pr
 ```
 
-Merging it cuts the release: the workflow tags `vX.Y.Z` and creates the GitHub release from the changelog entry.
+Merging it cuts the release: the workflow tags `vX.Y.Z`, creates the GitHub release from the changelog entry, and fast-forwards the `latest` branch to the release, which every following install tracks ([ADR 0003](docs/adr/0003-following-install-tracks-a-latest-branch.md)). Never move or force-push `latest` by hand: a ruleset blocks deleting or force-pushing it, and when it can't fast-forward, the workflow fails rather than overwrite it.
 
 Don't edit the version in `package.json`, `plugin.json`, `package-lock.json` or the README by hand. `scripts/check.sh` fails when they disagree.

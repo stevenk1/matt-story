@@ -26,25 +26,33 @@ A single command that runs [Matt Pocock's skills](https://github.com/mattpocock/
 
 ## Install
 
-matt-story installs as a plugin, pinned to a [release](https://github.com/stevenk1/matt-story/releases). Install Matt's plugin first: `/story` drives it.
+matt-story installs as a plugin that follows the [releases](https://github.com/stevenk1/matt-story/releases): it tracks the `latest` branch, which moves only when a release is cut, so you never get unreleased work. Every release reaches you, majors included; [CHANGELOG.md](CHANGELOG.md) says what changed. Install Matt's plugin first: `/story` drives it.
 
 ### Claude Code
 
 ```bash
 claude plugin marketplace add 'mattpocock/skills#v1.3.2'
 claude plugin install mattpocock-skills@mattpocock
-claude plugin marketplace add 'stevenk1/matt-story#v1.1.0'
+claude plugin marketplace add 'stevenk1/matt-story#latest'
 claude plugin install matt-story@matt-story
+```
+
+Then turn on auto-update: `/plugin` → **Marketplaces** → **matt-story** → enable auto-update. Claude Code leaves it off for marketplaces outside Anthropic's own. With it on, a new release installs itself during a session, and `/reload-plugins` applies it. Without it, update with:
+
+```bash
+claude plugin marketplace update matt-story && claude plugin update matt-story@matt-story
 ```
 
 ### Grok Build
 
 ```bash
 grok plugin install mattpocock/skills@v1.3.2 --trust
-grok plugin install stevenk1/matt-story@v1.1.0 --trust
+grok plugin install stevenk1/matt-story@latest --trust
 ```
 
-Then add to `~/.grok/config.toml`:
+Grok Build updates plugins at session start, unless `plugin_auto_update = false` is set. To update right away, run `grok plugin update matt-story`.
+
+Also add to `~/.grok/config.toml`:
 
 ```toml
 [toolset.ask_user_question]
@@ -114,7 +122,20 @@ If a repo has its own `.agents/skills/story/SKILL.md`, `/story` reads it first a
 
 ## Updating
 
-Each release is listed on the [releases page](https://github.com/stevenk1/matt-story/releases), with its changes in [CHANGELOG.md](CHANGELOG.md). To move to a newer release, re-add the marketplace at its tag:
+A following install (`#latest`, `@latest`) updates as described under [Install](#install). Each release is listed on the [releases page](https://github.com/stevenk1/matt-story/releases), with its changes in [CHANGELOG.md](CHANGELOG.md).
+
+### Pin a release
+
+To stay on one release instead, add the marketplace at its tag, for example the current one:
+
+```bash
+claude plugin marketplace add 'stevenk1/matt-story#v1.1.0'
+claude plugin install matt-story@matt-story
+```
+
+In Grok Build: `grok plugin install stevenk1/matt-story@v1.1.0 --trust`.
+
+A pinned install stays on that release. To move it to another tag, re-add the marketplace at that tag:
 
 ```bash
 claude plugin marketplace remove matt-story

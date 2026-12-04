@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Copies package.json's version into every file that repeats it:
 // .claude-plugin/plugin.json, package-lock.json's root entry, and the README's
-// pinned install tags (stevenk1/matt-story#vX.Y.Z and @vX.Y.Z).
+// pinned install tags (stevenk1/matt-story#vX.Y.Z, @vX.Y.Z, and the --branch vX.Y.Z
+// of a git clone of this repo, which is the pinned install in OpenCode).
 // Runs as part of `npm run version`, right after `changeset version`.
 // With --check it changes nothing and exits 1 if anything differs.
 // --root <dir> points it at another repo root (used by the tests).
@@ -23,6 +24,10 @@ const problems = [];
 // pre-release, so punctuation after the tag ("@v1.0.0." or "#v1.0.0)") stays out.
 const pinnedTagPattern =
   /(stevenk1\/matt-story[#@]v)(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)/g;
+// The tag of a git clone of this repo (`git clone --branch vX.Y.Z <this repo's URL>`).
+// The look-ahead ties it to this repo, so another repo's clone tag stays as it is.
+const cloneTagPattern =
+  /(--branch v)(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)(?= https:\/\/github\.com\/stevenk1\/matt-story(?:\.git)?(?:[\/\s)]|$))/g;
 
 const copies = [
   {
@@ -46,8 +51,8 @@ const copies = [
   },
   {
     file: "README.md",
-    versionsIn: (text) => [...text.matchAll(pinnedTagPattern)].map((m) => m[2]),
-    setVersion: (text) => text.replace(pinnedTagPattern, `$1${version}`),
+    versionsIn: (text) => [...text.matchAll(pinnedTagPattern), ...text.matchAll(cloneTagPattern)].map((m) => m[2]),
+    setVersion: (text) => text.replace(pinnedTagPattern, `$1${version}`).replace(cloneTagPattern, `$1${version}`),
   },
 ];
 

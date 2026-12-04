@@ -133,3 +133,29 @@ test("leaves the following install's #latest and @latest alone", () => {
   assert.match(readme, /stevenk1\/matt-story@latest /);
   assert.match(readme, /stevenk1\/matt-story#v1\.0\.0'/);
 });
+
+test("rewrites the tag in OpenCode's pinned clone command", () => {
+  const root = fixture({ pkg: "1.3.0", plugin: "1.3.0", readme: "1.3.0" });
+  const path = join(root, "README.md");
+  writeFileSync(
+    path,
+    readFileSync(path, "utf8") + "git clone --branch v1.2.0 https://github.com/stevenk1/matt-story.git ~/matt-story\n",
+  );
+  const r = run(root, "--check");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /README\.md/);
+  assert.equal(run(root).status, 0);
+  assert.match(
+    readFileSync(path, "utf8"),
+    /git clone --branch v1\.3\.0 https:\/\/github\.com\/stevenk1\/matt-story\.git ~\/matt-story/,
+  );
+  assert.equal(run(root, "--check").status, 0);
+});
+
+test("leaves another repo's clone tag alone", () => {
+  const root = fixture({ pkg: "1.3.0", plugin: "1.3.0", readme: "1.3.0" });
+  const path = join(root, "README.md");
+  writeFileSync(path, readFileSync(path, "utf8") + "git clone --branch v1.2.0 https://github.com/mattpocock/skills.git\n");
+  assert.equal(run(root, "--check").status, 0);
+  assert.match(readFileSync(path, "utf8"), /--branch v1\.2\.0 https:\/\/github\.com\/mattpocock\/skills\.git/);
+});

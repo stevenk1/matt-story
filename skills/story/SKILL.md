@@ -91,7 +91,7 @@ find ~/.claude/plugins/cache ~/.grok/installed-plugins -path '*/skills/engineeri
 
 Each hit is `<plugin root>/skills/engineering/ask-matt/SKILL.md`. Claude Code caches under `~/.claude/plugins/cache/<marketplace>/mattpocock-skills/<version>/` (`mattpocock` or `claude-plugins-official`), Grok Build under `~/.grok/installed-plugins/<name>-<hash>/`. Prefer the root of the harness you run in, and the highest version when several are cached. A replaced version can stay cached for a while, so the search can find one that isn't installed any more; the install record can't. Then list `<plugin root>/skills/{engineering,productivity}/*/SKILL.md` and build a name→path map from the folder names (`.../engineering/to-spec/SKILL.md` → `to-spec`). Ignore `in-progress/` and `misc/`.
 
-When both print nothing, OpenCode is probably the harness: it keeps skills as plain folders. Search the places it loads them from, from the repo root (`git rev-parse --show-toplevel`), so a project's own folders are found from a subdirectory:
+When both print nothing, don't assume which harness this is or how Matt's skills were installed. Search the other places they can be, whichever harness you run in. OpenCode keeps skills as plain folders in these locations:
 
 ```bash
 find -L ~/.config/opencode/skills ~/.agents/skills .agents/skills .opencode/skills -path '*/ask-matt/SKILL.md' 2>/dev/null | sort -V
@@ -101,7 +101,7 @@ for f in ~/.config/opencode/opencode.json ~/.config/opencode/opencode.jsonc; do
 done
 ```
 
-The second command follows the `skills` array of OpenCode's config, so an install that sits in any folder listed there is found too. A hit is either a plugin root (`.../skills/engineering/ask-matt/SKILL.md`), mapped as above, or a flat install, where Matt's skills sit side by side (`<folder>/ask-matt/SKILL.md`). For a flat install, build the name→path map from `<folder>/*/SKILL.md`, skipping `in-progress`, `misc` and `deprecated`.
+The second command follows the `skills` array of OpenCode's config, so an install that sits in any folder listed there is found too. Run both from the repo root (`git rev-parse --show-toplevel`), so a project's own folders are found from a subdirectory. Go by what the commands print, not by the harness: a hit is either a plugin root (`.../skills/engineering/ask-matt/SKILL.md`), mapped as above, or a flat install, where Matt's skills sit side by side (`<folder>/ask-matt/SKILL.md`). For a flat install, build the name→path map from `<folder>/*/SKILL.md`, skipping `in-progress`, `misc` and `deprecated`.
 
 If nothing is found, tell the user how to install the plugin, then stop:
 

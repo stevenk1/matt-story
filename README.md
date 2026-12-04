@@ -95,7 +95,7 @@ Matt's skills go in the same array or come from his own installer. Pick one rout
 
 Start a story by typing `@story` in the prompt and picking it from the `@` list (`@story add CSV export to the reports page`). In OpenCode, `/` lists commands and `@` lists skills, so `/story` only works if you have also defined a command with that name.
 
-OpenCode support was tested in OpenCode 2.4.4 on macOS: the skill loads, the cards and the story loop work, and `/story` finds Matt's skills both ways above. Not run in OpenCode yet: a ticket build in a subagent, the verify step, and Windows.
+OpenCode support was tested in OpenCode 2.4.4 on macOS: the skill loads, the cards, the story loop and the `verify` step work, and `/story` finds Matt's skills from both routes above. Not run in OpenCode yet: a ticket build in a subagent, and Windows.
 
 Type `/story` to start (`@story` in OpenCode, see above). If another skill already uses that name, type `/matt-story:story`. Then answer the cards.
 

@@ -96,12 +96,12 @@ When both print nothing, OpenCode is probably the harness: it keeps skills as pl
 ```bash
 find -L ~/.config/opencode/skills ~/.agents/skills .agents/skills .opencode/skills -path '*/ask-matt/SKILL.md' 2>/dev/null | sort -V
 for f in ~/.config/opencode/opencode.json ~/.config/opencode/opencode.jsonc; do
-  [ -f "$f" ] && grep -oE '"(~|/|\.)[^"]*"' "$f" | tr -d '"' | sed "s|^~|$HOME|" |
-    while IFS= read -r d; do find -L "$d" -path '*/ask-matt/SKILL.md' 2>/dev/null; done
+  [ -f "$f" ] && sed -n '/"skills"[[:space:]]*:[[:space:]]*\[/,/\]/p' "$f" | grep -oE '"[^"]*"' | tr -d '"' |
+    while IFS= read -r d; do find -L "${d/#\~/$HOME}" -path '*/ask-matt/SKILL.md' 2>/dev/null; done
 done
 ```
 
-The second command follows the `skills` array of OpenCode's config. A hit is either a plugin root (`.../skills/engineering/ask-matt/SKILL.md`), mapped as above, or a flat install, where Matt's skills sit side by side (`<folder>/ask-matt/SKILL.md`). For a flat install, build the name→path map from `<folder>/*/SKILL.md`, skipping `in-progress`, `misc` and `deprecated`.
+The second command follows the `skills` array of OpenCode's config, so an install that sits in any folder listed there is found too. A hit is either a plugin root (`.../skills/engineering/ask-matt/SKILL.md`), mapped as above, or a flat install, where Matt's skills sit side by side (`<folder>/ask-matt/SKILL.md`). For a flat install, build the name→path map from `<folder>/*/SKILL.md`, skipping `in-progress`, `misc` and `deprecated`.
 
 If nothing is found, tell the user how to install the plugin, then stop:
 

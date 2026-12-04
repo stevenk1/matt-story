@@ -31,7 +31,7 @@ An install of matt-story that tracks the latest release, majors included. The de
 _Avoid_: Latest install, release channel, auto-update install
 
 **Pinned install**:
-An install of matt-story held at one release tag, until the user re-adds it at another.
+An install of matt-story held at one release tag, until the user moves it to another.
 _Avoid_: Fixed install, locked install
 
 ## Stories

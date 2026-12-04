@@ -12,7 +12,7 @@ A single command that runs [Matt Pocock's skills](https://github.com/mattpocock/
 
 - **It picks the next step for you.** It uses Matt's `ask-matt` router to decide what comes next, offers that step on a question card with one or two alternatives, runs the one you pick, and asks again.
 - **It keeps a story file.** Each piece of work is logged in `.scratch/stories/<slug>.md` (goal, artifacts, log, next step), so a story survives a context reset or a new session: `/story <slug>` resumes it.
-- **Tickets build in subagents.** Each `implement` ticket runs in its own worktree with a fresh context. Tickets that don't depend on each other run in parallel. (OpenCode can't give a subagent a worktree, so there tickets build one at a time.)
+- **Tickets build in subagents.** Each `implement` ticket runs in its own worktree with a fresh context, in Claude Code and Grok Build. Tickets that don't depend on each other run in parallel. OpenCode can't give a subagent a worktree, so there each ticket builds in a subagent in the story's checkout, one at a time.
 - **It proves each merged build in the running app.** After a merge, its `verify` step starts the app, checks each acceptance criterion the way a user would (browser, `curl`, CLI), and saves screenshots and a report under `.scratch/stories/<slug>/verify/`.
 - **It tells you when to clear or compact.** At a phase boundary it follows `ask-matt`'s guidance and suggests `/clear` or `/compact` when that beats continuing, with the exact commands to type.
 - **You stay in control.** On any card you can pick *Stop here* to pause, or *Close story* to finish, with or without a retro.
@@ -20,7 +20,7 @@ A single command that runs [Matt Pocock's skills](https://github.com/mattpocock/
 ## Requirements
 
 - Claude Code, Grok Build or OpenCode 2
-- The `mattpocock-skills` plugin, tested with `v1.3.2`
+- The `mattpocock-skills` plugin, tested with `v1.3.2`; OpenCode was tested with 2.4.4
 - Optional, for the verify step on web apps: [`playwright-cli`](https://github.com/microsoft/playwright-cli) and a Chromium-based browser
 - **Windows: WSL only.** Run Claude Code or Grok Build, and the story, inside WSL — native Windows is not supported. The routing commands (`find ~/.claude/plugins/cache …`) and the verify step (`python3`, `PLAYWRIGHT_MCP_EXECUTABLE_PATH`, serving local files over `http://127.0.0.1`) assume a POSIX shell and filesystem. OpenCode on Windows is untested.
 

@@ -22,12 +22,15 @@ const problems = [];
 
 // A pinned install tag of this repo. The suffix is an optional semver
 // pre-release, so punctuation after the tag ("@v1.0.0." or "#v1.0.0)") stays out.
-const pinnedTagPattern =
-  /(stevenk1\/matt-story[#@]v)(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)/g;
+const semver = String.raw`\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?`;
+const pinnedTagPattern = new RegExp(String.raw`(stevenk1/matt-story[#@]v)(${semver})`, "g");
 // The tag of a git clone of this repo (`git clone --branch vX.Y.Z <this repo's URL>`).
 // The look-ahead ties it to this repo, so another repo's clone tag stays as it is.
-const cloneTagPattern =
-  /(--branch v)(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)(?= https:\/\/github\.com\/stevenk1\/matt-story(?:\.git)?(?:[\/\s)]|$))/g;
+const cloneTagPattern = new RegExp(
+  String.raw`(--branch v)(${semver})(?= https://github\.com/stevenk1/matt-story(?:\.git)?(?:[/\s)]|$))`,
+  "g",
+);
+const readmePatterns = [pinnedTagPattern, cloneTagPattern];
 
 const copies = [
   {
@@ -51,8 +54,8 @@ const copies = [
   },
   {
     file: "README.md",
-    versionsIn: (text) => [...text.matchAll(pinnedTagPattern), ...text.matchAll(cloneTagPattern)].map((m) => m[2]),
-    setVersion: (text) => text.replace(pinnedTagPattern, `$1${version}`).replace(cloneTagPattern, `$1${version}`),
+    versionsIn: (text) => readmePatterns.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => m[2])),
+    setVersion: (text) => readmePatterns.reduce((result, pattern) => result.replace(pattern, `$1${version}`), text),
   },
 ];
 

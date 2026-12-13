@@ -1,6 +1,20 @@
 # matt-story
 
-Agent skills that drive Matt Pocock's skills as a loop. This glossary covers how a story runs and how matt-story itself is versioned and shipped.
+Agent skills that drive Matt Pocock's skills as a loop. This glossary covers what a story runs in, how a story runs, and how matt-story itself is versioned and shipped.
+
+## Harnesses
+
+**Harness**:
+The agent app a skill runs in, such as Claude Code, Grok Build or OpenCode. Each one names its own tools for the same actions.
+_Avoid_: Host, platform, client
+
+**Harness action**:
+Something `/story` does through whatever tool the harness has for it: putting up a card, loading a skill, spawning a subagent, messaging a subagent.
+_Avoid_: Capability, tool (when you mean the action)
+
+**Card**:
+A question `/story` puts to the user, with options to pick, the recommended one first.
+_Avoid_: Prompt, dialog, question tool (that is one way to show a card)
 
 ## Releasing
 

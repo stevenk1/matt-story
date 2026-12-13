@@ -1,6 +1,6 @@
 # matt-story
 
-Agent skills that work in Claude Code and Grok Build.
+Agent skills for any agent harness that loads skills (tested in two, see [Requirements](#requirements)).
 
 An unofficial companion to [Matt Pocock's skills](https://github.com/mattpocock/skills), not affiliated with or endorsed by Matt Pocock.
 
@@ -19,10 +19,10 @@ A single command that runs [Matt Pocock's skills](https://github.com/mattpocock/
 
 ## Requirements
 
-- Claude Code or Grok Build
+- A harness that loads skills: tested in Claude Code and Grok Build, untested in others
 - The `mattpocock-skills` plugin, tested with `v1.3.2`
 - Optional, for the verify step on web apps: [`playwright-cli`](https://github.com/microsoft/playwright-cli) and a Chromium-based browser
-- **Windows: WSL only.** Run Claude Code or Grok Build, and the story, inside WSL — native Windows is not supported. The routing commands (`find ~/.claude/plugins/cache …`) and the verify step (`python3`, `PLAYWRIGHT_MCP_EXECUTABLE_PATH`, serving local files over `http://127.0.0.1`) assume a POSIX shell and filesystem.
+- **Windows: WSL only.** Run your harness, and the story, inside WSL — native Windows is not supported. The verify step (`python3`, `PLAYWRIGHT_MCP_EXECUTABLE_PATH`, serving local files over `http://127.0.0.1`) assumes a POSIX shell and filesystem.
 
 ## Install
 

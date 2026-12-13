@@ -11,7 +11,7 @@ One entry point for Matt Pocock's skills (plugin `mattpocock-skills`). The user 
 
 A story is a loop. Pick the next step with `ask-matt`, ask on a question card, run the step they pick, record it, and ask again in that same turn.
 
-Arguments: `$ARGUMENTS`
+Arguments: `$ARGUMENTS` (where your harness leaves this unfilled, the arguments are the words after the command in the user's message)
 
 Read Matt Pocock's skill files and follow them inline. Write only this skill, the story files under `.scratch/stories/`, and the tracker's ticket files (status and ticket updates, section 6).
 
@@ -23,7 +23,7 @@ A turn is finished when a question card is on screen, or the user just picked **
 - Between steps, answer a normal message (a correction, a comment, "keep going"), then end the turn on the next-step card.
 - While a step is unfinished — a grill round, a ticket, a review pick, including work handed to a subagent — that step keeps the card. Answer a normal message, then put that step's own next question back on the card. The what-next card waits until the step is finished.
 - **Stop here** pauses the story: the asking ends, and `status` stays `active`. **Close story** finishes it: `status: done`, with or without a retro. A picked context reset pauses it until the user types `/story <slug>` in the fresh context.
-- The user can close the story at any moment, mid-step included, by saying so ("close", "done", "close without retro", or typed into the card's Other). Treat it as picking Close story (section 5).
+- The user can close the story at any moment, mid-step included, by saying so ("close", "done", "close without retro", or typed as the card's free-text answer). Treat it as picking Close story (section 5).
 
 On every message, read `## Next` first and follow `Waiting`:
 
@@ -33,7 +33,11 @@ On every message, read `## Next` first and follow `Waiting`:
 - `reset:<clear|compact>` — the user is about to reset the context. Repeat the commands to type (section 5) and leave the card down. When `/story <slug>` arrives (in the fresh or compacted context), set `Waiting: next-step` and ask.
 - `closed` — the story is done (`status: done`). Answer if they asked something, and leave the card down. A later `/story <slug>` reopens it: set `status: active`, log the reopen, set `Waiting: next-step` and ask.
 
-The card is the harness question tool: `AskUserQuestion` in Claude Code, `ask_user_question` in Grok Build. One card. The choices are its options. Call that tool. When a repo story skill (section 0) owns the question format, use its format.
+The card is your harness's question tool: the tool that puts a question to the user with options to pick. One card. The choices are its options. When your harness has one, call it; never write the card as text instead. Where it has none, or it can't reach the user (a headless run), the card is a plain-text question: the same options, numbered, the recommended one first, and the turn ends on it. A subagent can't ask: it takes the recommended option and reports the choice it made. When a repo story skill (section 0) owns the question format, use its format.
+
+### Harness actions
+
+This skill runs in any harness that loads skills, so it names actions, never one harness's tools: put up a card, load a skill, spawn a subagent, message it again. Use the tool your harness has for each. Where your harness has none for an action, the action's fallback applies: the plain-text card above; for subagents, section 6. The commands the user types are written in their common form (`/story <slug>`, `/clear`, `/compact`). Where your harness starts a skill or resets the context another way, give the user its form.
 
 ## 0. A repo story skill overrides what it defines
 
@@ -59,24 +63,12 @@ The repo story skill is read inline, not invoked, so its frontmatter (`allowed-t
 
 ## 1. Locate the skills
 
-In Claude Code, take the plugin root from the install record first. It names the version that is installed now:
+Load Matt's model-invoked skill `codebase-design`, by the name your skills list shows for it (`mattpocock-skills:codebase-design` where names are namespaced, `codebase-design` where they aren't). Only the folder it loads from matters here (its base directory, or the path your skills list gives): act on nothing in it.
 
-```bash
-jq -r '.plugins | to_entries[] | select(.key | startswith("mattpocock-skills@")) | .value[] | [.scope, (.projectPath // "-"), .installPath] | @tsv' ~/.claude/plugins/installed_plugins.json 2>/dev/null
-```
+- When that folder is `<plugin root>/skills/engineering/codebase-design`, list `<plugin root>/skills/{engineering,productivity}/*/SKILL.md` and build a name→path map from the folder names (`.../engineering/to-spec/SKILL.md` → `to-spec`).
+- Otherwise Matt's skills sit side by side, as `<folder>/codebase-design`: build the map from `<folder>/*/SKILL.md`, leaving out this skill's own `story`.
 
-Each line is one install: scope, project path, plugin root. When there are several, take the `project` or `local` install whose project path is this repo, otherwise the `user` install. When that prints nothing (no record, Grok Build, or an install without one), search the caches:
-
-```bash
-find ~/.claude/plugins/cache ~/.grok/installed-plugins -path '*/skills/engineering/ask-matt/SKILL.md' 2>/dev/null | sort -V
-```
-
-Each hit is `<plugin root>/skills/engineering/ask-matt/SKILL.md`. Claude Code caches under `~/.claude/plugins/cache/<marketplace>/mattpocock-skills/<version>/` (`mattpocock` or `claude-plugins-official`), Grok Build under `~/.grok/installed-plugins/<name>-<hash>/`. Prefer the root of the harness you run in, and the highest version when several are cached. A replaced version can stay cached for a while, so the search can find one that isn't installed any more; the install record can't. Then list `<plugin root>/skills/{engineering,productivity}/*/SKILL.md` and build a name→path map from the folder names (`.../engineering/to-spec/SKILL.md` → `to-spec`). Ignore `in-progress/` and `misc/`.
-
-If nothing is found, tell the user how to install the plugin, then stop:
-
-- Claude Code: `claude plugin marketplace add 'mattpocock/skills#<tag>'`, then `claude plugin install mattpocock-skills@mattpocock`.
-- Grok Build: `grok plugin install mattpocock/skills@<tag> --trust`.
+Either way, leave out `in-progress`, `misc` and `deprecated`. The map must hold `ask-matt`. When the skill isn't there, your harness gives no folder for it, or the map has no `ask-matt`, tell the user that `/story` needs the `mattpocock-skills` plugin and point them to the README's install section (https://github.com/stevenk1/matt-story#install), then stop.
 
 ## 2. Load the router
 
@@ -137,8 +129,8 @@ Do this in the same turn a step finishes, and whenever a message arrives while `
    - Keep grill → spec → tickets in one unbroken context.
    - **Tickets are checked before they build.** When `to-tickets` has just finished, check each acceptance criterion against the user stories and ADRs it cites. Every contradiction goes on the card.
    - Give each `implement` ticket a fresh context by running it in a subagent (section 6, "Tickets run in subagents"). The story stays in this session, so the loop keeps going without `/clear`.
-   - Parallel is the default whenever it's possible. When two or more tickets are ready (no blocking edge between them, and they share no files; tickets that touch the same module, a class or feature folder, count as sharing files), the `implement` option is the whole ready set, run together, and the card names its tickets. Don't offer one ticket at a time as an alternative: run a ready ticket on its own only when it's the only one ready, or when it shares files with every other ready ticket (say which files on the card). Offer "here, in this context" only for a single ready ticket that is the first or a small one.
-   - Building here edits the main checkout, where other sessions' stories merge. When another active story's `## Next` says `in-step:implement`, a worktree is needed: the build runs in subagents' worktrees, with no "here" option, and the card says which story is building. Sessions without a story commit here too: a commit since this story's last Log line that isn't this story's makes the checkout shared in the same way.
+   - Parallel is the default whenever it's possible. When two or more tickets are ready (no blocking edge between them, and they share no files; tickets that touch the same module, a class or feature folder, count as sharing files), the `implement` option is the whole ready set, run together, and the card names its tickets. Don't offer one ticket at a time as an alternative: run a ready ticket on its own only when it's the only one ready, or when it shares files with every other ready ticket (say which files on the card). Offer "here, in this context" only for a single ready ticket that is the first or a small one. Without a worktree for a subagent there is no ready set (section 6, "Tickets run in subagents").
+   - Building here edits the main checkout, where other sessions' stories merge. When another active story's `## Next` says `in-step:implement`, a worktree is needed: the build runs in subagents' worktrees, with no "here" option, and the card says which story is building. Where your harness gives a subagent no worktree, the card offers waiting until that story's build is done. Sessions without a story commit here too: a commit since this story's last Log line that isn't this story's makes the checkout shared in the same way.
    - **A merged build is verified next.** Once a build has merged (a ready set of `implement` tickets, `implement-spec`, a `diagnosing-bugs` fix, or a build done here) and nothing from it has been verified yet, the recommended step is `verify` (section 6, "Verify"), ahead of what ask-matt would pick. Nothing else of the route (more tickets, `pr`, `retro`) is recommended while a merged build is unverified. When the user wants to skip it, the card says what stays unproven.
 4. Rewrite `## Next` to `Waiting: next-step` (section 7), then put up the card:
    - **First option:** the recommended step, labelled `<skill> (Recommended)`, with a one-line reason tied to this story.
@@ -166,23 +158,22 @@ When the card comes back, rewrite `## Next` before doing anything else:
 - **Close story** → when a step is unfinished, stop it the way Stop here mid-build does (tickets in `in-progress` go back to `ready-for-agent`, and a running build subagent is stopped). Then set the front matter's `status: done` and log `<date> close: <one line, e.g. "route done, retro skipped">`. Set `Waiting: closed`, leaving `Recommended:` as the step you would have offered. End the turn with no card, on one line: the story is closed, and `/story <slug>` reopens it.
 - **A step** → `Waiting: in-step:<skill>`. Then run it (section 6).
 - **Clear or Compact context** → first make the story file complete enough to resume from cold. Log the boundary, make sure Artifacts hold every path, branch and decision the next phase needs (spec lines included), and set `Waiting: reset:<clear|compact>` with `Recommended:` set to the step that comes after the reset. Then end the turn, with no card, on the exact commands to type:
-  - clear: `/clear` (in Grok Build, `/new` works too), then `/story <slug>`;
+  - clear: `/clear` (or your harness's new-session command), then `/story <slug>`;
   - compact: `/compact <instruction>`, then `/story <slug>`.
 
 After retro, the route is done. The card recommends Close story, and offers a new story, any other open story, and Stop here.
 
-This step is done when `## Next` says `next-step` and the question tool has been called, or when it says `stopped` or `closed` and no card followed.
+This step is done when `## Next` says `next-step` and the card is up, or when it says `stopped` or `closed` and no card followed.
 
 ## 6. Run the step
 
-- **User-invoked skill** (frontmatter has `disable-model-invocation: true`, e.g. `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `wayfinder`, `retro`, `handoff`, `grill-me`, `setup-matt-pocock-skills`, `improve-codebase-architecture`, `to-questionnaire`, `teach`): you can't call these through the Skill tool. Read the SKILL.md, plus any files it points to, and follow it inline as if the user had typed the command. Pass the story's goal and relevant artifacts as its arguments.
-- **Model-invoked skill** (e.g. `grilling`, `domain-modeling`, `tdd`, `code-review`, `prototype`, `diagnosing-bugs`, `research`, `codebase-design`, `pr`, `wizard`): call the Skill tool with the **namespaced** name `mattpocock-skills:<name>`.
-- When an inlined skill says "call the Skill tool with `X`", use `mattpocock-skills:X`. Bare names can hit a different skill (there's a built-in `code-review`; Grok Build also ships its own `code-review` and `implement`).
-- "The Skill tool" means the harness's skill-loading tool: `Skill` in Claude Code, the skill tool in Grok Build. Always pass the namespaced name.
+- **User-invoked skill** (frontmatter has `disable-model-invocation: true`, e.g. `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `triage`, `wayfinder`, `retro`, `handoff`, `grill-me`, `setup-matt-pocock-skills`, `improve-codebase-architecture`, `to-questionnaire`, `teach`): your harness won't load these for you. Read the SKILL.md, plus any files it points to, and follow it inline as if the user had typed the command. Pass the story's goal and relevant artifacts as its arguments.
+- **Model-invoked skill** (e.g. `grilling`, `domain-modeling`, `tdd`, `code-review`, `prototype`, `diagnosing-bugs`, `research`, `codebase-design`, `pr`, `wizard`): load it with your harness's skill-loading tool, by the name your skills list shows for Matt's skill: the **namespaced** `mattpocock-skills:<name>` where names are namespaced.
+- When an inlined skill says to load or call skill `X`, load Matt's `X` the same way. Where names are namespaced, a bare name can hit a different skill: harnesses ship their own `code-review` and `implement`.
 
 Let the step run to completion on its own terms. Keep its interviews intact.
 
-A step's own questions go on the same card: grilling rounds, seam checks, the ticket quiz, review picks. Put a whole grilling round in one call (up to 4 questions, recommended answer first), then the next round. The step is already `Waiting: in-step:<skill>` from the pick. Keep it there until the step is finished, including while a subagent runs and before the step's first question.
+A step's own questions go on the same card: grilling rounds, seam checks, the ticket quiz, review picks. Put a whole grilling round in one call (as many questions as your question tool takes, recommended answer first), then the next round. The step is already `Waiting: in-step:<skill>` from the pick. Keep it there until the step is finished, including while a subagent runs and before the step's first question.
 
 When the step's own completion criterion is met, record (section 7), then ask what to do next (section 5) before the reply ends.
 
@@ -194,21 +185,25 @@ A push carries every local commit ahead of the remote, other sessions' commits i
 
 ### Tickets run in subagents
 
-Harness terms below: "spawn a subagent" is the `Agent` tool in Claude Code and `spawn_subagent` in Grok Build (agent `general-purpose`, `isolation: worktree`). "SendMessage to the same subagent" is `SendMessage` in Claude Code; in Grok Build, send a message to that subagent's id while it runs, or spawn with `resume_from: <its id>` once it has completed.
+Spawning a subagent and messaging it again are harness actions: use your harness's tools. A ticket subagent is one that can write files, in a worktree of its own. To message it again, send to it while it runs, or resume it once it has reported, whichever your harness offers. Where your harness lacks one:
+
+- **No subagent:** each ticket builds here, in this session, one at a time ("Building here").
+- **No worktree for a subagent:** ready tickets build one at a time in the story's checkout, so there is no ready set. The subagent works there: it skips the base-SHA reset, the forks and the merge below, and commits on the story branch.
+- **No way to message it again:** spawn a fresh subagent in the earlier one's worktree, where its work sits uncommitted, with its report and the picks.
 
 **A ticket's status follows its build.** Before a ticket's build starts, in a subagent or here, set the `Status:` line of its file in the main checkout to `in-progress` or the tracker's equivalent (an `in-progress` label on GitHub), so the developer sees which tickets an agent is on. When the tracker has none, say so on the card and leave the status as it is. At merge it becomes what the tracker says (`done`, or `ready-for-human` when the next step is the developer's). When a build stops unfinished (Stop here mid-build, the ticket dropped, the subagent cancelled), set it back to `ready-for-agent`.
 
-For `implement` (and `diagnosing-bugs`), spawn a fresh `general-purpose` subagent per ticket. Write its brief as context pointers rather than copied content: the ticket file, the spec sections, `GLOSSARY.md`, the ADRs, the repo's dev-loop doc if `AGENTS.md` points to one, and the base SHA. Add the decisions already made and the scope boundaries. A worktree holds only committed files: commit every file the brief points to first, then name the resulting SHA as the base. The harness may cut the worktree from an older commit, so the subagent first checks that its `git log` contains the base SHA, and resets onto it if not. For a gitignored tracker, give the tracker's files (tickets and spec) as absolute main-checkout paths instead, and have the subagent return its ticket updates in its report, for you to write into the tickets. Tell it to run every command from its worktree root, with paths relative to it: the worktree guard refuses a `cd` elsewhere and a `git -C`. A command its worktree refuses goes in its report as not run, with the exact command: run it from the story session before the merge, and send the result to the same subagent. Tell it to work in parallel wherever it can: independent reads, searches and single test suites go in one message, and parts of its ticket that change different files and don't wait on each other go to forks (`isolation: "worktree"`), started in one message. It merges each fork's work into its own worktree and removes that fork's worktree before it reports. The subagent:
+For `implement` (and `diagnosing-bugs`), spawn a fresh ticket subagent per ticket. Write its brief as context pointers rather than copied content: the ticket file, the spec sections, `GLOSSARY.md`, the ADRs, the repo's dev-loop doc if `AGENTS.md` points to one, and the base SHA. Add the decisions already made and the scope boundaries. A worktree holds only committed files: commit every file the brief points to first, then name the resulting SHA as the base. The harness may cut the worktree from an older commit, so the subagent first checks that its `git log` contains the base SHA, and resets onto it if not. For a gitignored tracker, give the tracker's files (tickets and spec) as absolute main-checkout paths instead, and have the subagent return its ticket updates in its report, for you to write into the tickets. Tell it to run every command from its worktree root, with paths relative to it: a worktree guard can refuse a `cd` elsewhere and a `git -C`. A command its worktree refuses goes in its report as not run, with the exact command: run it from the story session before the merge, and send the result to the same subagent. Tell it to work in parallel wherever it can: independent reads, searches and single test suites go in one message, and parts of its ticket that change different files and don't wait on each other go to forks, each in a worktree of its own, started in one message. It merges each fork's work into its own worktree and removes that fork's worktree before it reports. The subagent:
 
-1. builds with `mattpocock-skills:tdd` at the agreed seams;
-2. runs `mattpocock-skills:code-review` and reports the findings, uncommitted;
-3. after the developer picks findings (log them first, section 7), gets them through SendMessage to the same subagent. It applies them, rebases onto the story branch's tip, takes the ticket's screenshots and videos (once, after that last rebase), and commits with explicit paths.
+1. builds with Matt's `tdd` at the agreed seams (each of Matt's skills loaded by the name your skills list shows, as above);
+2. runs Matt's `code-review` and reports the findings, uncommitted;
+3. after the developer picks findings (log them first, section 7), gets them in a message to the same subagent. It applies them, rebases onto the story branch's tip, takes the ticket's screenshots and videos (once, after that last rebase), and commits with explicit paths.
 
-Look into a subagent's worktree from the story session with `git -C <worktree>` and absolute paths: the session stays in the main checkout, where merges happen. Re-run the test suites yourself before you report a ticket done. A ready set starts in one message, one subagent per ticket, each with `isolation: "worktree"`. Their review picks go on the card in the order they report: one question per ticket, so tickets that reported while the card was down share one card (up to 4). When a merge unblocks tickets while others of the set still run, start the newly ready ones right away, in one message, without a what-next card: they join the set, under the same rules. The what-next card goes up once every ticket of the set is merged and nothing more is ready. Each brief names the files the other tickets of the set own, for it to stay out of. The first ticket to commit merges first. Each later one gets "rebase onto the story branch's new tip, resolving conflicts" as the second half of its picks, sent once the earlier merge lands, and a review pick that lands in another ticket's files goes to the ticket that rebases. Merge them back one at a time:
+Look into a subagent's worktree from the story session with `git -C <worktree>` and absolute paths: the session stays in the main checkout, where merges happen. Re-run the test suites yourself before you report a ticket done. A ready set starts in one message, one subagent per ticket, each in a worktree of its own. Their review picks go on the card in the order they report: one question per ticket, so tickets that reported while the card was down share one card (as many as your question tool takes). When a merge unblocks tickets while others of the set still run, start the newly ready ones right away, in one message, without a what-next card: they join the set, under the same rules. The what-next card goes up once every ticket of the set is merged and nothing more is ready. Each brief names the files the other tickets of the set own, for it to stay out of. The first ticket to commit merges first. Each later one gets "rebase onto the story branch's new tip, resolving conflicts" as the second half of its picks, sent once the earlier merge lands, and a review pick that lands in another ticket's files goes to the ticket that rebases. Merge them back one at a time:
 
 1. Fetch. When the story's base has landed, or the branch the story will PR into changed files this story touches, ask on the card: rebase now or carry on.
 2. Merge, then run every suite.
-3. Clean up only the worktrees and branches this run created, by name. The harness locks an agent's worktree, so once `git status` there is clean, remove it with `git worktree remove -f -f`. `git branch -d` checks against the main tree's HEAD, so check each branch with `git merge-base --is-ancestor <branch> <story branch>`, then delete it with `-D`.
+3. Clean up only the worktrees and branches this run created, by name. A harness can lock an agent's worktree, so once `git status` there is clean, remove it with `git worktree remove -f -f`. `git branch -d` checks against the main tree's HEAD, so check each branch with `git merge-base --is-ancestor <branch> <story branch>`, then delete it with `-D`.
 
 When the repo's dev-loop doc names a merge script, use it for steps 2 and 3: it stops safely when another session moved the story branch.
 
@@ -219,7 +214,7 @@ When the repo's dev-loop doc names a merge script, use it for steps 2 and 3: it 
 Run it from the story branch tip in the main checkout, after the merge, so it checks what actually merged.
 
 1. **What to prove.** List the checks: the acceptance criteria of every ticket merged since the last verify, or the spec lines (`S1.`…) for a build done here, or the bug's repro steps for a fix. Each check is one line whose pass or fail you can see. A criterion the running app can't show goes under *Not verified*, naming the test that covers it. Note the commit under test (the merge commit). Other sessions may commit on top while you verify: when `HEAD` moves, record both SHAs in REPORT.md, and check that the commit under test is still an ancestor of `HEAD` and that the new commits remove none of its lines.
-2. **Start the app.** Find how it starts, in this order: the repo's dev-loop doc (from `AGENTS.md`), the harness's run skill if there is one (`run` in Claude Code), `package.json` scripts, `Makefile`, `docker compose`, then the README. Start your own instance in the background, from the commit under test, named for the story (container, compose project or process), on free ports, with its log going to a file. Do this even when an app already answers: one already on the default port is another session's, or serves whatever ran last, so leave it running and leave it out of the checks. Wait until it's ready (a health URL answers, the port is open, or a ready line appears in the log), not for a fixed time. Record the commit or version it reports; a mismatch with `HEAD` is a failed check. When it won't start, every check is `BLOCKED`: show the log tail. Don't work around it.
+2. **Start the app.** Find how it starts, in this order: the repo's dev-loop doc (from `AGENTS.md`), the harness's run skill if there is one, `package.json` scripts, `Makefile`, `docker compose`, then the README. Start your own instance in the background, from the commit under test, named for the story (container, compose project or process), on free ports, with its log going to a file. Do this even when an app already answers: one already on the default port is another session's, or serves whatever ran last, so leave it running and leave it out of the checks. Wait until it's ready (a health URL answers, the port is open, or a ready line appears in the log), not for a fixed time. Record the commit or version it reports; a mismatch with `HEAD` is a failed check. When it won't start, every check is `BLOCKED`: show the log tail. Don't work around it.
 3. **Exercise each check against the running app**, the way a user would:
    - **Web UI**: drive a real browser. Use the harness's browser tools if it has them. Otherwise use `playwright-cli` (`brew install playwright-cli`), headless, from the evidence directory (step 5), in a session named for the story:
      ```bash
@@ -244,7 +239,7 @@ Run it from the story branch tip in the main checkout, after the merge, so it ch
    - **A failed check:** set that ticket back to `ready-for-agent` with the failing evidence linked, and make the next card's recommended step the fix: send it to the same build subagent if it's still there, otherwise `implement` the ticket again or run `diagnosing-bugs`. Verify again after the fix merges.
    - **`BLOCKED`:** leave the tickets' status as it is, and recommend fixing the start-up, then verify again.
    - While any check fails or is `BLOCKED`, don't offer `pr` and don't push.
-   - **Every check passes, and no ticket is left to build:** the step's last question is the PR question: open a PR as draft or ready for review, commit only, or not now. Log the pick (section 7), so `pr` isn't offered again. Push only on draft or ready, then open the PR with its body written by `mattpocock-skills:pr`, given REPORT.md and the screenshots as its evidence.
+   - **Every check passes, and no ticket is left to build:** the step's last question is the PR question: open a PR as draft or ready for review, commit only, or not now. Log the pick (section 7), so `pr` isn't offered again. Push only on draft or ready, then open the PR with its body written by Matt's `pr`, given REPORT.md and the screenshots as its evidence.
 
    The step is finished once the report is on the card and, when the PR question was asked, its pick is done.
 

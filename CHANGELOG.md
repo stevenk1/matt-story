@@ -1,5 +1,11 @@
 # matt-story
 
+## 1.3.0
+
+### Minor Changes
+
+- [#7](https://github.com/stevenk1/matt-story/pull/7) [`92d88a6`](https://github.com/stevenk1/matt-story/commit/92d88a688a2e734176d97bb9145fda32eb3114fc) Thanks [@stevenk1](https://github.com/stevenk1)! - `/story` now runs in any harness that loads skills, not only Claude Code and Grok Build: it uses whatever question tool and subagents the harness has. Where a harness has none, it asks in plain text and builds tickets one at a time.
+
 ## 1.2.0
 
 ### Minor Changes

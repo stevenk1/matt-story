@@ -91,7 +91,7 @@ To share story files with your team and keep verify evidence local, use these `.
 .scratch/stories/*/
 ```
 
-On first use in a repo, `/story` suggests running Matt's `setup-matt-pocock-skills` step, which sets up the issue tracker and docs the other skills expect.
+On first use in a repo, before the story's first step, `/story` asks on a card whether to run Matt's `setup-matt-pocock-skills`, which sets up the issue tracker and docs the other skills expect. Pick **Not now** to carry on without it: that story won't ask again, and the next new story will, as long as `docs/agents/issue-tracker.md` is still missing.
 
 ### Repo overrides
 

@@ -57,5 +57,5 @@ The ready tickets of a story that build at the same time: the largest group of t
 _Avoid_: Batch, wave, frontier (that is every ready ticket, shared files or not)
 
 **Ticket worktree**:
-The worktree one ticket builds in, on its own branch, cut from the story branch. The harness makes it where it can; otherwise `/story` makes it.
+The worktree one ticket builds in, on a branch of its own, apart from the story's checkout and from the other tickets of its ready set.
 _Avoid_: Agent worktree, sandbox

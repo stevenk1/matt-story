@@ -51,3 +51,11 @@ _Avoid_: Local story, project story, override skill
 **Story guarantee**:
 A behaviour `/story` keeps in every repo, unless a repo story skill explicitly replaces that one guarantee.
 _Avoid_: Default, invariant, core behaviour
+
+**Ready set**:
+The ready tickets of a story that build at the same time: the largest group of them that share no files. A ready ticket left out joins once the ticket it shares files with has merged.
+_Avoid_: Batch, wave, frontier (that is every ready ticket, shared files or not)
+
+**Ticket worktree**:
+The worktree one ticket builds in, on a branch of its own, apart from the story's checkout and from the other tickets of its ready set.
+_Avoid_: Agent worktree, sandbox

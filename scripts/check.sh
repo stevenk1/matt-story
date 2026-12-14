@@ -27,10 +27,12 @@ while read -r email sha; do
 done < <(git log --branches --tags --remotes --format='%ae %h' | awk '!seen[$1]++')
 
 # The story skill names harness actions, never a harness or one harness's tool (ADR 0004).
-if grep -nE 'Claude Code|Grok|OpenCode|Copilot|Codex|AskUserQuestion|ask_user|spawn_subagent|SendMessage|resume_from|isolation:|Skill tool|plugins/cache|installed-plugins' skills/story/SKILL.md; then
-  echo "skills/story/SKILL.md names a harness or its tool: name the action instead (docs/adr/0004-story-names-harness-actions-never-a-harness.md)"
-  fail=1
-fi
+for skill_file in skills/story/*.md; do
+  if grep -nE 'Claude Code|Grok|OpenCode|Copilot|Codex|AskUserQuestion|ask_user|spawn_subagent|SendMessage|resume_from|isolation:|Skill tool|plugins/cache|installed-plugins' "$skill_file"; then
+    echo "$skill_file names a harness or its tool: name the action instead (docs/adr/0004-story-names-harness-actions-never-a-harness.md)"
+    fail=1
+  fi
+done
 
 node --test scripts/*.test.mjs >/dev/null 2>&1 || { echo "scripts tests fail: run node --test scripts/*.test.mjs"; fail=1; }
 node scripts/sync-plugin-version.mjs --check >/dev/null || fail=1

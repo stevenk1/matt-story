@@ -1,5 +1,17 @@
 # matt-story
 
+## 1.4.0
+
+### Minor Changes
+
+- [#12](https://github.com/stevenk1/matt-story/pull/12) [`c408aa2`](https://github.com/stevenk1/matt-story/commit/c408aa27dc232062f9be7c3d407f6a341bfdb703) Thanks [@stevenk1](https://github.com/stevenk1)! - In the implement phase, `/story` builds a spec with tickets only with Matt's `implement-spec`, run as he wrote it, so the card no longer offers `implement` per ticket and the file-disjoint ready set is gone. In a harness that gives subagents no worktree of their own, `/story` makes each ticket worktree with git, and a draft PR that `implement-spec` opens is marked ready only after `verify` passes.
+
+- [#11](https://github.com/stevenk1/matt-story/pull/11) [`b991e01`](https://github.com/stevenk1/matt-story/commit/b991e01f791ac066f08a687e136ba90518ccc2e4) Thanks [@stevenk1](https://github.com/stevenk1)! - In a repo with no `docs/agents/issue-tracker.md`, `/story` now asks on a card of its own, before the story's next step, whether to run Matt's `setup-matt-pocock-skills`, instead of only recommending it on the next-step card. The story logs your answer (Run or Not now), so it asks once per story.
+
+### Patch Changes
+
+- [#13](https://github.com/stevenk1/matt-story/pull/13) [`fdb580f`](https://github.com/stevenk1/matt-story/commit/fdb580f5970e6cc6c0d60b0c2decbc0cbb4d49d8) Thanks [@stevenk1](https://github.com/stevenk1)! - Restructured the `/story` skill into `SKILL.md`, `BUILD.md` and `VERIFY.md`, with no change in behaviour. `/story` now reads the build and verify instructions only when it reaches those steps.
+
 ## 1.3.0
 
 ### Minor Changes

@@ -203,8 +203,8 @@ Recommended: <skill> — <one-line reason>
 | `Waiting` | Written | A message that arrives |
 |---|---|---|
 | `next-step` | when the what-next card or the setup card goes up | Answer it, then put up the what-next card ("Ask what to do next"). |
-| `in-step:<skill>` | the moment the user picks a step, before it runs | Answer it, then put that step's own next question back on the card. The step keeps the card until it is finished, also while a subagent runs it. |
-| `stopped` | the moment the user picks Stop here, before the turn ends | Answer if they asked something; no card. `status` stays `active`. A later `/story` is a new run: set `next-step` and ask. |
+| `in-step:<skill>` | the moment the user picks a step, before it runs | Answer it, then put that step's own next question back on the card ("Run the step"). |
+| `stopped` | the moment the user picks Stop here, before the turn ends | Answer if they asked something; no card. A later `/story` is a new run: set `next-step` and ask. |
 | `reset:<clear\|compact>` | the moment the user picks a context reset, before the turn ends | Repeat the commands to type; no card. When `/story <slug>` arrives (in the fresh or compacted context), set `next-step` and ask. |
 | `closed` | the moment the user closes the story, with `status: done`, before the turn ends | Answer if they asked something; no card. A later `/story <slug>` reopens it: set `status: active`, log the reopen, set `next-step` and ask. |
 

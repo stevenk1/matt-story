@@ -4,7 +4,7 @@ How a build runs: read before `implement-spec`, a `diagnosing-bugs` fix or a bui
 
 ## Building here
 
-A build in this session shares the checkout with its neighbours. When it starts, note `HEAD` in Artifacts. Before it commits, compare: when `HEAD` has moved, or `git status` shows changes in files the build didn't touch, a neighbour is working here. Leave the commit for the card: say what moved, and offer moving the rest of the build to a subagent worktree.
+A build in this session shares the checkout with its neighbours. When it starts, note `HEAD` in Artifacts. Before it commits, compare: when `HEAD` has moved, or `git status` shows changes in files the build didn't touch, a neighbour is working here. Leave the commit for the card: say what moved, and offer moving the rest of the build to a ticket worktree.
 
 A push carries every local commit ahead of the remote, neighbours' commits included. Before any push, list `git log --oneline origin/<branch>..HEAD`. When a commit there isn't this story's (it isn't in this story's Log or Artifacts), leave the push for the card: name each such commit and the story it belongs to, and offer pushing everything, or holding the push until that story pushes its own.
 

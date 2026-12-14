@@ -2,4 +2,4 @@
 "matt-story": patch
 ---
 
-`/story` reads less on every run: the skill is split into `SKILL.md` (the loop), `BUILD.md` (read before a build) and `VERIFY.md` (read before verify). Each rule now lives in one place, and the `Waiting` states are in one table. No behaviour changes.
+Restructured the `/story` skill into `SKILL.md`, `BUILD.md` and `VERIFY.md`, with no change in behaviour. `/story` now reads the build and verify instructions only when it reaches those steps.

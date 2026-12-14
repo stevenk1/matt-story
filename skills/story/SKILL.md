@@ -164,7 +164,7 @@ The agent can't clear or compact; only the user can, by typing the command. Ask-
 Rewrite `## Next` to the picked state ("Record") before doing anything else, then:
 
 - **Stop here** → end the turn with no card.
-- **Close story** → when a step is unfinished, stop it the way Stop here mid-build does (tickets in `in-progress` go back to `ready-for-agent`, and a running build subagent is stopped). Then set the front matter's `status: done` and log `<date> close: <one line, e.g. "route done, retro skipped">`. End the turn with no card, on one line: the story is closed, and `/story <slug>` reopens it.
+- **Close story** → when a step is unfinished, stop it the way Stop here mid-build does (tickets in `in-progress` go back to `ready-for-agent`, and a running build subagent is stopped). Then, with or without a retro, set the front matter's `status: done` and log `<date> close: <one line, e.g. "route done, retro skipped">`. End the turn with no card, on one line: the story is closed, and `/story <slug>` reopens it.
 - **A step** → run it ("Run the step").
 - **Clear or Compact context** → first make the story file complete enough to resume from cold. Log the boundary, make sure Artifacts hold every path, branch and decision the next phase needs (spec lines included), and set `Recommended:` to the step that comes after the reset. Then end the turn, with no card, on the exact commands to type:
   - clear: `/clear` (or your harness's new-session command), then `/story <slug>`;
@@ -205,7 +205,7 @@ Recommended: <skill> — <one-line reason>
 | `next-step` | when the what-next card or the setup card goes up | Answer it, then put up the what-next card ("Ask what to do next"). |
 | `in-step:<skill>` | the moment the user picks a step, before it runs | Answer it, then put that step's own next question back on the card. The step keeps the card until it is finished, also while a subagent runs it. |
 | `stopped` | the moment the user picks Stop here, before the turn ends | Answer if they asked something; no card. `status` stays `active`. A later `/story` is a new run: set `next-step` and ask. |
-| `reset:<clear\|compact>` | the moment the user picks a context reset, before the turn ends | Repeat the commands to type; no card. When `/story <slug>` arrives, set `next-step` and ask. |
+| `reset:<clear\|compact>` | the moment the user picks a context reset, before the turn ends | Repeat the commands to type; no card. When `/story <slug>` arrives (in the fresh or compacted context), set `next-step` and ask. |
 | `closed` | the moment the user closes the story, with `status: done`, before the turn ends | Answer if they asked something; no card. A later `/story <slug>` reopens it: set `status: active`, log the reopen, set `next-step` and ask. |
 
 `Waiting: stopped` is only for Stop here. On `stopped` and `closed`, leave `Recommended:` as the step you would have offered. The story stays `status: active` after Stop here and after retro; only Close story sets `status: done`.

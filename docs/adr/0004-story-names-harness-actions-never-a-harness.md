@@ -4,6 +4,8 @@
 
 **Amended, 2026-12-14:** by [ADR 0005](0005-a-spec-with-tickets-builds-only-with-implement-spec.md) there is no ready set any more. The subagent fallbacks now serve `implement-spec`'s implementers: with no worktree for a subagent, `/story` makes each ticket worktree with git, so `implement-spec`'s frontier still runs in parallel.
 
+**Amended, 2026-12-14:** the skill is now three files, `SKILL.md`, `BUILD.md` and `VERIFY.md`. The rule covers all of them, and `scripts/check.sh` checks `skills/story/*.md`.
+
 ## Considered Options
 
 - **A per-harness table** (closed PR #6: a column for each harness, one row per action, with the harness identified by its tools): exact, but every new harness needs a column and a test, and a harness without a column has no guidance at all.

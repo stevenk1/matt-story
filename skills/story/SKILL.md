@@ -114,13 +114,33 @@ Stories live in `.scratch/stories/<slug>.md` at the repo root (or the current di
 
 ## 4. Precondition
 
-For any engineering flow, check that `docs/agents/issue-tracker.md` exists. If it doesn't, recommend running `setup-matt-pocock-skills` first (as a step, through section 6), and say why in one line. If this isn't a git repo, mention that local-markdown issues are the natural choice, or that the user can `git init` first.
+Matt's engineering skills read and write the issue tracker that his `setup-matt-pocock-skills` names in `docs/agents/issue-tracker.md`. When a repo hasn't had that setup, the setup gets a card of its own, before the story's next-step card.
+
+Section 5 runs this check before every next-step card. The setup card goes up there instead when all of these hold:
+
+- the route is an engineering flow: the main flow or one of its on-ramps (`triage`, `diagnosing-bugs`, `wayfinder`), not a standalone productivity skill such as `grill-me`, `teach` or `to-questionnaire`;
+- `docs/agents/issue-tracker.md` is missing at the repo root;
+- the story's Log has no `setup-matt-pocock-skills` line, for a run or a decline (the story was asked already).
+
+The check sits at the next-step card, so it only fires at a boundary. A story resumed `in-step:<skill>` finishes that step first and gets the setup card in place of its next next-step card.
+
+Before the card goes up, rewrite `## Next` to `Waiting: next-step` with `Recommended: setup-matt-pocock-skills`, so an interrupted run, or a plain message while the card is up, comes back to this card. The card's options, in this order:
+
+1. **Run setup-matt-pocock-skills (Recommended)**, with one line of why: the engineering skills read and write the tracker it sets up. Run it as a step (section 6), and log it when it finishes.
+2. **Not now: carry on without it.** Log `<date> setup-matt-pocock-skills: declined (Not now)`.
+3. **Stop here**, as on every card.
+
+The answer is handled as on the next-step card (section 5, "When the card comes back"): Run sets `Waiting: in-step:setup-matt-pocock-skills`, and Stop here sets `Waiting: stopped`. After Run or Not now, put up the next-step card for the story's goal in the same turn. The setup's Log line now holds, so that card is the real one.
+
+The Log line means this story isn't asked again. A new story in a repo that still has no `docs/agents/issue-tracker.md` is asked again. If this isn't a git repo, say on the card that local-markdown issues are the natural choice, or that the user can `git init` first.
+
+This card isn't a story guarantee: a repo story skill that defines its own checks (section 0) replaces it.
 
 ## 5. Ask what to do next
 
 Do this in the same turn a step finishes, and whenever a message arrives while `## Next` says `Waiting: next-step`.
 
-1. Re-read `ask-matt/SKILL.md` and the story file (route, log, artifacts, Next).
+1. Re-read `ask-matt/SKILL.md` and the story file (route, log, artifacts, Next). When section 4's conditions hold, put up the setup card instead, and come back here once it's answered.
 2. Check the neighbours: other sessions run stories in the same repo, and their decisions move this story's ground.
    - Read every other story whose `status` isn't `done`: its `waits-for` and its last Log lines. A cycle (it waits on this story while this one waits on it, directly or through others) goes on the card first, with an order that breaks it.
    - List the commits since this story's last Log line that touch `GLOSSARY.md` or `docs/adr/` and aren't this story's. Read each one, and name on the card every ticket of this story it affects.
@@ -247,7 +267,7 @@ Run it from the story branch tip in the main checkout, after the merge, so it ch
 
 Append one line to the story's Log (date, skill, outcome), and update Artifacts with anything the step produced: spec issue/path, ticket IDs/paths with their blockers, branch names, commits, verify report paths. A verify Log line names its pass count, for example `verify: 5/5 pass, .scratch/stories/<slug>/verify/2026-11-22-1/REPORT.md`. Keep the file short. It's a resume pointer, not a transcript.
 
-Rewrite `## Next` at five moments: when the what-next card goes up (`Waiting: next-step`), the moment they pick a step (`Waiting: in-step:<skill>`, before the step runs), the moment they pick Stop here (`Waiting: stopped`, before the turn ends), the moment they close the story (`Waiting: closed`, with `status: done`, before the turn ends), and the moment they pick a context reset (`Waiting: reset:<clear|compact>`, before the turn ends).
+Rewrite `## Next` at five moments: when the what-next card or the setup card (section 4) goes up (`Waiting: next-step`), the moment they pick a step (`Waiting: in-step:<skill>`, before the step runs), the moment they pick Stop here (`Waiting: stopped`, before the turn ends), the moment they close the story (`Waiting: closed`, with `status: done`, before the turn ends), and the moment they pick a context reset (`Waiting: reset:<clear|compact>`, before the turn ends).
 
 ```markdown
 ## Next

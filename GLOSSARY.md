@@ -55,3 +55,7 @@ _Avoid_: Default, invariant, core behaviour
 **Ticket worktree**:
 The worktree one ticket builds in, on a branch of its own, apart from the story's checkout and from the other tickets building at the same time.
 _Avoid_: Agent worktree, sandbox
+
+**Neighbour**:
+Another session working in the same repo at the same time, with a story of its own or without one. Its commits and its stories move this story's ground.
+_Avoid_: Other session, another session, concurrent session
